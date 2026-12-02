@@ -31,7 +31,7 @@ import {
 import { styled } from "@mui/material/styles";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../features/auth/authSlice";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import UserProfileService from "../../api/services/internal/userprofile/UserProfileService";
 import NotificationService from "../../api/services/internal/notification/NotificationService";
 

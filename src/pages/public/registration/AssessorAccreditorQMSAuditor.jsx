@@ -1,6 +1,6 @@
 // AssessorAccreditorQMSAuditor.jsx
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import {
   Box,
   Paper,
@@ -30,7 +30,7 @@ import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
 import CommonService from "../../../api/services/internal/common/CommonService";
 import AssessorAccreditorQMSAuditorService from "../../../api/services/internal/registration/AssessorAccreditorQMSAuditorService";
 import DatahubService from "../../../api/services/external/datahub/DatahubService";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 // Helper function to convert file to Base64
 const fileToBase64 = (file) =>

@@ -47,7 +47,7 @@ import { toast } from "react-toastify";
 import CommonService from "../../api/services/internal/common/CommonService";
 import InstituteRegistrationRenewalService from "../../api/services/internal/registration/InstituteRegistrationRenewalService";
 import InstituteRegistrationService from "../../api/services/internal/registration/InstituteRegistrationService";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import DatahubService from "../../api/services/external/datahub/DatahubService";
 
@@ -289,7 +289,7 @@ const InstituteSesCentreAssessmentCentreRenewal = () => {
               </strong>
               {validity.validUntilIfApprovedToday && (
                 <>
-                  {" · "}Valid until (if approved today):{" "}
+                  {" · "}Valid until (if approved):{" "}
                   <strong>{fmt(validity.validUntilIfApprovedToday)}</strong>
                 </>
               )}

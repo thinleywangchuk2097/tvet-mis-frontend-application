@@ -26,6 +26,16 @@ class CourseEnrollmentService {
       .catch((error) => error);
   }
 
+  // has this CID / reference no already applied to the programme?
+  checkAlreadyApplied(courseApplicationNo, cidNo, referenceNo) {
+    return apiClient
+      .get(`/api/v1/public/course-enrollment-trainee/check-applied`, {
+        params: { courseApplicationNo, cidNo, referenceNo },
+      })
+      .then((response) => response)
+      .catch((error) => error);
+  }
+
   submitTrainee(data) {
     return apiClient
       .post(`/api/v1/public/course-enrollment-trainee/submit`, data, {})

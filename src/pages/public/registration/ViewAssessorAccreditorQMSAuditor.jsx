@@ -18,7 +18,7 @@ import {
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import FileDownload from "../../../components/file/FileDownload";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import CommonService from "../../../api/services/internal/common/CommonService";

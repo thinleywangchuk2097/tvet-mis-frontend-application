@@ -29,7 +29,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import PersonSearchOutlinedIcon from "@mui/icons-material/PersonSearchOutlined";
 import { useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { toast } from "react-toastify";
 import TotService from "../../../api/services/internal/tot/TotService";
 import InstituteRegistrationService from "../../../api/services/internal/registration/InstituteRegistrationService";

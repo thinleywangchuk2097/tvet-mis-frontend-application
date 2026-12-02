@@ -6,7 +6,7 @@ import {
   Navigate,
   useLocation,
   useNavigate,
-} from "react-router-dom";
+} from "react-router";
 import AppLayout from "./layout/AppLayout";
 import PublicLayout from "./layout/PublicLayout";
 import { useSelector } from "react-redux";

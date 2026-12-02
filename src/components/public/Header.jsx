@@ -44,7 +44,7 @@ import PaymentIcon from "@mui/icons-material/Payment";
 import RuleFolderIcon from "@mui/icons-material/RuleFolder";
 import FeedbackIcon from "@mui/icons-material/Feedback";
 import PublicIcon from "@mui/icons-material/Public";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router";
 
 // ── Government logo
 import govtLogo from "../../assets/logo/govt-logo-lg.png";
@@ -278,7 +278,9 @@ const HoverMenu = ({ item, onItemClick, navBtnSx, activeBtnSx }) => {
             },
           },
           // keep the rounded bottom corners now that the card itself doesn't clip
-          list: { sx: { p: 0, borderRadius: "0 0 10px 10px", overflow: "hidden" } },
+          list: {
+            sx: { p: 0, borderRadius: "0 0 10px 10px", overflow: "hidden" },
+          },
         }}
         disableAutoFocus
         disableAutoFocusItem
@@ -383,6 +385,11 @@ const Header = () => {
       borderBottom: `3px solid ${TEAL}`,
     },
   };
+  // thin line before a top-bar item (part of the item, so hidden together with it)
+  const infoDividerSx = {
+    borderLeft: `1px solid ${alpha(W, 0.18)}`,
+    pl: { xs: 1, md: 2 },
+  };
   const activeBtnSx = {
     color: W,
     bgcolor: alpha(W, 0.1),
@@ -404,14 +411,7 @@ const Header = () => {
           alignItems="center"
           justifyContent="space-between"
         >
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={{ xs: 1, md: 2 }}
-            divider={
-              <Box sx={{ width: "1px", height: 12, bgcolor: alpha(W, 0.18) }} />
-            }
-          >
+          <Stack direction="row" alignItems="center" spacing={{ xs: 1, md: 2 }}>
             <Stack direction="row" alignItems="center" spacing={0.7}>
               <PhoneIcon sx={{ color: TEAL, fontSize: 13 }} />
               <Typography
@@ -428,7 +428,7 @@ const Header = () => {
               direction="row"
               alignItems="center"
               spacing={0.7}
-              sx={{ display: { xs: "none", sm: "flex" } }}
+              sx={{ display: { xs: "none", sm: "flex" }, ...infoDividerSx }}
             >
               <EmailIcon sx={{ color: TEAL, fontSize: 13 }} />
               <Typography
@@ -445,7 +445,7 @@ const Header = () => {
               direction="row"
               alignItems="center"
               spacing={0.7}
-              sx={{ display: { xs: "none", md: "flex" } }}
+              sx={{ display: { xs: "none", md: "flex" }, ...infoDividerSx }}
             >
               <LocationOnIcon sx={{ color: TEAL, fontSize: 13 }} />
               <Typography
@@ -585,20 +585,49 @@ const Header = () => {
           </Stack>
           {/* Right: login on desktop · hamburger on mobile */}
           {isMd ? (
-            <Stack direction="row" alignItems="center" spacing={1}>
-            <IconButton
-              onClick={() => setMobileOpen(true)}
-              sx={{
-                color: W,
-                border: `1px solid ${alpha(W, 0.4)}`,
-                borderRadius: 1.5,
-                p: 0.7,
-                transition: "all 0.2s",
-                "&:hover": { bgcolor: alpha(W, 0.12), borderColor: W },
-              }}
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={{ xs: 0.75, sm: 1 }}
+              sx={{ flexShrink: 0, ml: 1 }}
             >
-              <MenuIcon />
-            </IconButton>
+              {/* compact login, always visible on phones and tablets */}
+              <Button
+                onClick={() => navigate("/auth/login")}
+                startIcon={<LoginIcon sx={{ fontSize: 16 }} />}
+                aria-label="Login"
+                sx={{
+                  bgcolor: W,
+                  color: PD,
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  textTransform: "none",
+                  borderRadius: 1.5,
+                  px: { xs: 1, sm: 1.5 },
+                  py: 0.5,
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
+                  "& .MuiButton-startIcon": { mr: 0.5 },
+                  "&:hover": { bgcolor: "#eaf3ff", color: P },
+                }}
+              >
+                Login
+              </Button>
+              <IconButton
+                aria-label="Open menu"
+                onClick={() => setMobileOpen(true)}
+                sx={{
+                  color: W,
+                  border: `1px solid ${alpha(W, 0.4)}`,
+                  borderRadius: 1.5,
+                  p: 0.7,
+                  transition: "all 0.2s",
+                  "&:hover": { bgcolor: alpha(W, 0.12), borderColor: W },
+                }}
+              >
+                <MenuIcon />
+              </IconButton>
             </Stack>
           ) : (
             <Button

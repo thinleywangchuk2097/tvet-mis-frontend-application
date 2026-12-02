@@ -16,7 +16,7 @@ import QRNDIlogo from "../../../assets/images/QRNDIlogo.svg";
 import RingingPhoneOutlineIcon from "../../../assets/images/Call.png";
 import MailIcon from "../../../assets/images/Mail.png";
 import slide1 from "../../../assets/slider/slide1.jpg";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import BhutanNDIService from "../../../api/services/external/ndi/BhutanNDIService";
 import { jwtDecode } from "jwt-decode";
@@ -29,6 +29,47 @@ import PrivilegeService from "../../../api/services/internal/privilege/Privilege
 import UserProfileService from "../../../api/services/internal/userprofile/UserProfileService";
 
 const POLL_INTERVAL_MS = 2000;
+
+// Pending login kept while the user is in the NDI wallet, read only when the wallet sends
+// the user back with a response_code (that page may open in a new tab, so localStorage).
+const PENDING_KEY = "ndiPendingLogin";
+const PENDING_MAX_AGE_MS = 5 * 60 * 1000;
+// after the wallet sends the user back, give up after 2 minutes (Bhutan NDI guidance)
+const REDIRECT_TIMEOUT_MS = 2 * 60 * 1000;
+
+// still waiting, or no reply at all (network drop): poll again
+const isStillPending = (res) =>
+  res.status === 202 ||
+  res.data?.status === "PENDING" ||
+  (!res.status && !res.response);
+
+const readPending = () => {
+  try {
+    const pending = JSON.parse(localStorage.getItem(PENDING_KEY));
+    if (pending?.threadId && Date.now() - pending.at < PENDING_MAX_AGE_MS) {
+      return pending;
+    }
+  } catch {
+    // unreadable storage: start a new login
+  }
+  return null;
+};
+
+const savePending = (pending) => {
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+  } catch {
+    // storage unavailable: the login still works while the page stays open
+  }
+};
+
+const clearPending = () => {
+  try {
+    localStorage.removeItem(PENDING_KEY);
+  } catch {
+    // nothing to clear
+  }
+};
 
 const Loader = () => (
   <Box
@@ -115,6 +156,9 @@ const GenerateQRCode = () => {
   const isMobile = useMediaQuery("(max-width:768px)");
 
   const pollRef = useRef(null);
+  const pollingNowRef = useRef(false); // one poll at a time (timer and page-visible check)
+  const responseCodeRef = useRef(null); // set when the wallet sent the user back here
+  const redirectStartRef = useRef(0);
   const threadIdRef = useRef(null);
   const stoppedRef = useRef(false);
 
@@ -129,10 +173,32 @@ const GenerateQRCode = () => {
 
   useEffect(() => {
     const fetchQRCode = async () => {
+      const responseCode = new URLSearchParams(window.location.search).get(
+        "response_code",
+      );
+      if (responseCode) {
+        // sent back by the wallet: drop the one-time code from the address bar
+        navigate(window.location.pathname, { replace: true });
+        const returned = readPending();
+        if (!returned) {
+          setError(
+            "Login session not found in this browser. Please start the Bhutan NDI login again.",
+          );
+          setLoading(false);
+          return;
+        }
+        responseCodeRef.current = responseCode;
+        redirectStartRef.current = Date.now();
+        threadIdRef.current = returned.threadId;
+        startPolling(returned.threadId); // the loader stays until the result
+        return;
+      }
+
+      // normal page load: always a fresh proof request (and QR code)
+      clearPending();
       try {
         // Backend auto-subscribes to NATS for the returned threadId
         const response = await BhutanNDIService.createProofRequest();
-        console.log("Proof request response:", response);
 
         const data = response.data?.data;
 
@@ -148,6 +214,12 @@ const GenerateQRCode = () => {
 
         if (data?.proofRequestThreadId) {
           threadIdRef.current = data.proofRequestThreadId;
+          savePending({
+            threadId: data.proofRequestThreadId,
+            qrCodeUrl: data.proofRequestURL,
+            deepLinkUrl: data.deepLinkURL ?? null,
+            at: Date.now(),
+          });
           startPolling(data.proofRequestThreadId);
         } else {
           setError("Invalid thread ID");
@@ -171,44 +243,76 @@ const GenerateQRCode = () => {
     };
   }, []);
 
-  const startPolling = (threadId) => {
-    if (pollRef.current) clearInterval(pollRef.current);
-
-    pollRef.current = setInterval(async () => {
-      if (stoppedRef.current) return;
-
-      try {
-        const res = await BhutanNDIService.getNatsAuthResult(threadId);
-        console.log("Polling response:", res);
-        // Still pending — keep polling
-        if (res.status === 202 || res.data?.status === "PENDING") {
-          return;
-        }
-
-        // Stop polling once we have a terminal result
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-
-        if (res.status === 200 && res.data) {
-          await handleSuccessfulLogin(res.data);
-        } else {
-          const msg =
-            res.data?.message || res.data?.error || "Authentication failed";
-          toast.error(msg);
-          setError(msg);
-        }
-      } catch (err) {
-        console.error("Polling error:", err);
-        // Keep polling on transient network errors
-      }
-    }, POLL_INTERVAL_MS);
+  const stopPolling = () => {
+    clearInterval(pollRef.current);
+    pollRef.current = null;
+    clearPending();
   };
 
-  const handleOpenDeepLink = async () => {
+  const finishWithError = (msg) => {
+    stopPolling();
+    toast.error(msg);
+    setError(msg);
+    setLoading(false);
+  };
+
+  const pollOnce = async (threadId) => {
+    if (stoppedRef.current || !pollRef.current || pollingNowRef.current) return;
+    const responseCode = responseCodeRef.current;
+    if (
+      responseCode &&
+      Date.now() - redirectStartRef.current > REDIRECT_TIMEOUT_MS
+    ) {
+      finishWithError(
+        "Bhutan NDI did not respond in time. Please start the login again.",
+      );
+      return;
+    }
+    pollingNowRef.current = true;
+
+    try {
+      const res = responseCode
+        ? await BhutanNDIService.getRedirectResult(responseCode, threadId)
+        : await BhutanNDIService.getNatsAuthResult(threadId);
+      if (isStillPending(res)) return;
+
+      if (res.status === 200 && res.data) {
+        stopPolling();
+        await handleSuccessfulLogin(res.data);
+      } else {
+        // non-200 replies come back as the axios error (e.g. user not registered yet)
+        const body = res.data ?? res.response?.data;
+        finishWithError(body?.message || body?.error || "Authentication failed");
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+      // Keep polling on transient network errors
+    } finally {
+      pollingNowRef.current = false;
+    }
+  };
+
+  const startPolling = (threadId) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(() => pollOnce(threadId), POLL_INTERVAL_MS);
+  };
+  const pollOnceRef = useRef(pollOnce);
+  pollOnceRef.current = pollOnce;
+
+  // back from the wallet: check at once instead of waiting for the (paused) timer
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && threadIdRef.current) {
+        pollOnceRef.current(threadIdRef.current);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  const handleOpenDeepLink = () => {
     if (deepLinkUrl) {
       window.location.href = deepLinkUrl;
-    } else {
-      alert("No URL provided!");
     }
   };
 
@@ -370,6 +474,7 @@ const GenerateQRCode = () => {
               <Button
                 variant="contained"
                 onClick={handleOpenDeepLink}
+                disabled={!deepLinkUrl}
                 sx={{
                   bgcolor: "#5AC994",
                   color: "#fff",
@@ -413,13 +518,9 @@ const GenerateQRCode = () => {
             </Typography>
           )}
 
-          {loading ? (
-            <Loader />
-          ) : error ? (
-            <ErrorMessage message={error} />
-          ) : (
-            <QRCodeDisplay value={qrCodeUrl} />
-          )}
+          {loading && <Loader />}
+          {!loading && error && <ErrorMessage message={error} />}
+          {!loading && !error && <QRCodeDisplay value={qrCodeUrl} />}
 
           <Typography
             component="div"

@@ -46,7 +46,7 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import SettingsSuggestIcon from "@mui/icons-material/SettingsSuggest";
 import PaymentIcon from "@mui/icons-material/Payment";
 import FileDownload from "../../components/file/FileDownload";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import CommonService from "../../api/services/internal/common/CommonService";
@@ -1352,14 +1352,15 @@ const currentValiditySuffix = (validity) =>
     ? ` (currently valid until ${validity.currentValidity}).`
     : ".";
 
-// Renewal period: service 8 by SAR grade (C 2y, B 3y, A 4y, A+ 5y, otherwise 1y); others 1y
+// Renewal period: service 8 by SAR grade (C 2y, B 3y, A 4y, A+ 5y, otherwise 1y); others 1y.
+// The years are added to the current validity date (day and month kept).
 const RenewalValidityAlert = ({ validity }) => {
   if (!validity) return null;
 
   if (!validity.gradeBased) {
     return (
       <Alert severity="info" icon={<VerifiedIcon />} sx={{ mb: 2 }}>
-        Renewal period <strong>1 year</strong>. If approved today, valid until{" "}
+        Renewal period <strong>1 year</strong>. If approved, valid until{" "}
         <strong>{validity.validUntilIfApprovedToday}</strong>
         {currentValiditySuffix(validity)}
       </Alert>
@@ -1391,7 +1392,7 @@ const RenewalValidityAlert = ({ validity }) => {
           <strong>1 year</strong>.
         </>
       )}{" "}
-      If approved today, valid until{" "}
+      If approved, valid until{" "}
       <strong>{validity.validUntilIfApprovedToday}</strong>
       {currentValiditySuffix(validity)}
     </Alert>

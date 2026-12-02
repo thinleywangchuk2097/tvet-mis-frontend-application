@@ -34,6 +34,13 @@ class PublicPageService {
       .then((response) => response)
       .catch((error) => error);
   }
+  // "Key TVET indicators" table: live counts by public / private provider
+  getKeyIndicators() {
+    return apiClient
+      .get(`/api/v1/public/data/key-indicators`)
+      .then((response) => response)
+      .catch((error) => error);
+  }
   // Headline figures for "TVET by the numbers"
   getHomeStats() {
     return apiClient
@@ -58,7 +65,9 @@ class PublicPageService {
   // Public assessment result lookup by CID / reference no
   getAssessmentResultsByCid(cidNo) {
     return apiClient
-      .get(`/api/v1/public/data/assessment-results/${encodeURIComponent(cidNo)}`)
+      .get(
+        `/api/v1/public/data/assessment-results/${encodeURIComponent(cidNo)}`,
+      )
       .then((response) => response)
       .catch((error) => error);
   }

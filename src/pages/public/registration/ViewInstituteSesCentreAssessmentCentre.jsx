@@ -49,7 +49,7 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import SettingsSuggestIcon from "@mui/icons-material/SettingsSuggest";
 import PaymentIcon from "@mui/icons-material/Payment";
 import FileDownload from "../../../components/file/FileDownload";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import CommonService from "../../../api/services/internal/common/CommonService";

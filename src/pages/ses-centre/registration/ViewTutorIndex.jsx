@@ -18,7 +18,7 @@ import {
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import TutorService from "../../../api/services/internal/ses-center/TutorService";
