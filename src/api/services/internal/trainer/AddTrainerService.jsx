@@ -1,7 +1,6 @@
 import apiClient from "../../../axios";
 
 class AddTrainerService {
-
   getAllTrainer(instituteId, token) {
     return apiClient
       .get(`/api/v1/trainer/get-all-trainer/${instituteId}`, {
@@ -77,6 +76,35 @@ class AddTrainerService {
       .catch((error) => error);
   }
 
+  // Add Trainer page list: approved, in-review and rejected trainers with their status
+  getInstituteTrainers(instituteId, token) {
+    return apiClient
+      .get(`/api/v1/trainer/institute-trainers/${instituteId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((response) => response)
+      .catch((error) => error);
+  }
+
+  // Add Trainer workflow (service 2): one application for the reviewer
+  getTrainerByApplicationNo(applicationNo, token) {
+    return apiClient
+      .get(`/api/v1/trainer/get-details/${applicationNo}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((response) => response)
+      .catch((error) => error);
+  }
+
+  // verify (56) / approve (57) / reject (58)
+  verifyTrainer(data, token) {
+    return apiClient
+      .post(`/api/v1/trainer/verify`, data, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((response) => response)
+      .catch((error) => error);
+  }
 }
 
 export default new AddTrainerService();
