@@ -115,7 +115,7 @@ const ProviderSplitCard = ({ groups, loading }) => {
     groups,
     (n) => n === "registered tvet provider",
   );
-  const enrolment = splitOf(groups, (n) => n.startsWith("enrolment"));
+  const enrolment = splitOf(groups, (n) => n.startsWith("enrol"));
   return (
     <GlancePanel
       icon={<CompareArrowsIcon />}
