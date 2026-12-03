@@ -30,7 +30,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import MonitoringAssessmentService from "../../../api/services/internal/monitoring/MonitoringAssessmentService";
 import CommonService from "../../../api/services/internal/common/CommonService";
 import { useSelector } from "react-redux";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import FileDownload from "../../../components/file/FileDownload";
 
 const TABLE_STYLE = {

@@ -18,7 +18,7 @@ import {
   Link,
   CircularProgress,
 } from "@mui/material";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router";
 import {
   AccountCircle,
   AdminPanelSettings,

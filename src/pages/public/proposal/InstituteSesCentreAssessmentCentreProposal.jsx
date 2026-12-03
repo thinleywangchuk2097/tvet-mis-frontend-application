@@ -23,7 +23,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import InstituteProposalService from "../../../api/services/internal/registration/InstituteProposalService";
 import CommonService from "../../../api/services/internal/common/CommonService";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import DatahubService from "../../../api/services/external/datahub/DatahubService";
 
 // ===== Validation Schema =====

@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import {
   Box,
+  CircularProgress,
   Table,
   TableBody,
   TableCell,
@@ -12,28 +13,24 @@ import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import GlancePanel from "./GlancePanel";
 import {
-  INDICATOR_GROUPS,
   INK,
   LINE,
   NAVY,
   PRIVATE_COLOR,
-  PROVIDER_TYPES,
   PUBLIC_COLOR,
   fmt,
   pct,
 } from "./glanceData";
 
-// Institutes (from PROVIDER_TYPES) and enrolment (from the indicators table)
-const institutes = {
-  pub: PROVIDER_TYPES.find((d) => d.name === "Public")?.value || 0,
-  pvt: PROVIDER_TYPES.find((d) => d.name === "Private")?.value || 0,
-};
-const enrolRows = INDICATOR_GROUPS.flatMap((g) => g.rows).filter((r) =>
-  r.name.toLowerCase().startsWith("enrolment"),
-);
-const enrolment = {
-  pub: enrolRows.reduce((s, r) => s + r.pub, 0),
-  pvt: enrolRows.reduce((s, r) => s + r.pvt, 0),
+// public / private totals of the live indicator rows whose (lower-case) name passes the test
+const splitOf = (groups, test) => {
+  const rows = groups
+    .flatMap((g) => g.rows)
+    .filter((r) => test(r.name.toLowerCase()));
+  return {
+    pub: rows.reduce((sum, r) => sum + (r.pub ?? 0), 0),
+    pvt: rows.reduce((sum, r) => sum + (r.pvt ?? 0), 0),
+  };
 };
 
 const Donut = ({ pub, pvt, label }) => {
@@ -83,7 +80,9 @@ const Donut = ({ pub, pvt, label }) => {
           </Typography>
         </Box>
       </Box>
-      <Typography sx={{ mt: 0.5, fontSize: "0.78rem", fontWeight: 600, color: INK }}>
+      <Typography
+        sx={{ mt: 0.5, fontSize: "0.78rem", fontWeight: 600, color: INK }}
+      >
         {label}
       </Typography>
     </Box>
@@ -98,63 +97,113 @@ Donut.propTypes = {
 const cellNum = { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
 
 // Institutes and enrolment by provider type, sharing one Public / Private key
-const ProviderSplitCard = () => (
-  <GlancePanel
-    icon={<CompareArrowsIcon />}
-    title="Public and private providers"
-    subtitle="Training institutes and trainees enrolled"
-  >
-    <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
-      <Donut pub={institutes.pub} pvt={institutes.pvt} label="Training institutes" />
-      <Donut pub={enrolment.pub} pvt={enrolment.pvt} label="Trainees enrolled" />
-    </Box>
-
-    {/* shared key */}
-    <Table
-      size="small"
-      sx={{
-        mt: 1,
-        "& th, & td": { borderBottom: `1px solid ${LINE}`, px: 1, py: 0.45 },
-        "& th": { fontSize: "0.72rem", fontWeight: 700, color: "text.secondary" },
-        "& td": { fontSize: "0.82rem", color: INK },
-      }}
+const ProviderSplitCard = ({ groups, loading }) => {
+  if (loading) {
+    return (
+      <GlancePanel
+        icon={<CompareArrowsIcon />}
+        title="Public and private providers"
+        subtitle="Training institutes and trainees enrolled"
+      >
+        <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+          <CircularProgress size={22} />
+        </Box>
+      </GlancePanel>
+    );
+  }
+  const institutes = splitOf(
+    groups,
+    (n) => n === "registered tvet provider",
+  );
+  const enrolment = splitOf(groups, (n) => n.startsWith("enrolment"));
+  return (
+    <GlancePanel
+      icon={<CompareArrowsIcon />}
+      title="Public and private providers"
+      subtitle="Training institutes and trainees enrolled"
     >
-      <TableHead>
-        <TableRow>
-          <TableCell />
-          <TableCell align="right">Institutes</TableCell>
-          <TableCell align="right">Enrolment</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {[
-          ["Public", PUBLIC_COLOR, "pub"],
-          ["Private", PRIVATE_COLOR, "pvt"],
-        ].map(([label, color, key]) => (
-          <TableRow key={label}>
-            <TableCell>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: color }} />
-                {label}
-              </Box>
-            </TableCell>
-            <TableCell align="right" sx={cellNum}>
-              <b>{fmt(institutes[key])}</b>{" "}
-              <Box component="span" sx={{ color: "text.secondary", fontSize: "0.75rem" }}>
-                {pct(institutes[key], institutes.pub + institutes.pvt)}%
-              </Box>
-            </TableCell>
-            <TableCell align="right" sx={cellNum}>
-              <b>{fmt(enrolment[key])}</b>{" "}
-              <Box component="span" sx={{ color: "text.secondary", fontSize: "0.75rem" }}>
-                {pct(enrolment[key], enrolment.pub + enrolment.pvt)}%
-              </Box>
-            </TableCell>
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
+        <Donut
+          pub={institutes.pub}
+          pvt={institutes.pvt}
+          label="Training institutes"
+        />
+        <Donut
+          pub={enrolment.pub}
+          pvt={enrolment.pvt}
+          label="Trainees enrolled"
+        />
+      </Box>
+
+      {/* shared key */}
+      <Table
+        size="small"
+        sx={{
+          mt: 1,
+          "& th, & td": { borderBottom: `1px solid ${LINE}`, px: 1, py: 0.45 },
+          "& th": {
+            fontSize: "0.72rem",
+            fontWeight: 700,
+            color: "text.secondary",
+          },
+          "& td": { fontSize: "0.82rem", color: INK },
+        }}
+      >
+        <TableHead>
+          <TableRow>
+            <TableCell />
+            <TableCell align="right">Institutes</TableCell>
+            <TableCell align="right">Enrolment</TableCell>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  </GlancePanel>
-);
+        </TableHead>
+        <TableBody>
+          {[
+            ["Public", PUBLIC_COLOR, "pub"],
+            ["Private", PRIVATE_COLOR, "pvt"],
+          ].map(([label, color, key]) => (
+            <TableRow key={label}>
+              <TableCell>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                  <Box
+                    sx={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: "3px",
+                      bgcolor: color,
+                    }}
+                  />
+                  {label}
+                </Box>
+              </TableCell>
+              <TableCell align="right" sx={cellNum}>
+                <b>{fmt(institutes[key])}</b>{" "}
+                <Box
+                  component="span"
+                  sx={{ color: "text.secondary", fontSize: "0.75rem" }}
+                >
+                  {pct(institutes[key], institutes.pub + institutes.pvt)}%
+                </Box>
+              </TableCell>
+              <TableCell align="right" sx={cellNum}>
+                <b>{fmt(enrolment[key])}</b>{" "}
+                <Box
+                  component="span"
+                  sx={{ color: "text.secondary", fontSize: "0.75rem" }}
+                >
+                  {pct(enrolment[key], enrolment.pub + enrolment.pvt)}%
+                </Box>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </GlancePanel>
+  );
+};
+
+ProviderSplitCard.propTypes = {
+  groups: PropTypes.arrayOf(PropTypes.object).isRequired,
+  loading: PropTypes.bool,
+};
 
 export default ProviderSplitCard;

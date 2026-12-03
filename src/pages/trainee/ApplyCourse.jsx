@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -31,7 +31,7 @@ import {
 } from "@mui/material";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import LockResetIcon from "@mui/icons-material/LockReset";
 import FastForwardIcon from "@mui/icons-material/FastForward";
@@ -287,6 +287,27 @@ const buildAcademicEntry = (results) => {
 
 const toIntOrNull = (v) => (v ? parseInt(v) : null);
 
+// the "already applied" message is shown in place of the field's validation error
+const fieldHasError = (formik, field, alreadyApplied) =>
+  Boolean(alreadyApplied) ||
+  (formik.touched[field] && Boolean(formik.errors[field]));
+const fieldHelperText = (formik, field, alreadyApplied) =>
+  alreadyApplied || (formik.touched[field] && formik.errors[field]);
+
+// message when this CID / reference no already applied to the programme, else ""
+const fetchAlreadyAppliedMessage = async (
+  applicationNo,
+  cidNo,
+  referenceNo,
+) => {
+  const res = await CourseEnrollmentService.checkAlreadyApplied(
+    applicationNo,
+    cidNo,
+    referenceNo,
+  );
+  return res?.data?.alreadyApplied ? res.data.message : "";
+};
+
 // Gyalsung details are only sent for applicants with a CID
 const gyalsungFields = (hasCid, g) => {
   const pick = (key) => (hasCid === "yes" ? (g?.[key] ?? null) : null);
@@ -369,6 +390,9 @@ const ApplyCourse = () => {
   const [academicResults, setAcademicResults] = useState(null);
   // Gyalsung (National Service) status for the applicant's CID
   const [gyalsungDetails, setGyalsungDetails] = useState(null);
+  // set when this CID / reference no already applied to the programme
+  const [alreadyAppliedMessage, setAlreadyAppliedMessage] = useState("");
+  const latestDuplicateCheckRef = useRef("");
   const [isDataFromApi, setIsDataFromApi] = useState(false);
   const [hasCheckedAcademicData, setHasCheckedAcademicData] = useState(false);
   const [hasAcademicData, setHasAcademicData] = useState(false);
@@ -564,11 +588,38 @@ const ApplyCourse = () => {
     });
   };
 
+  // One application per programme: checked as soon as the CID / reference no is entered
+  const checkAlreadyApplied = async (key, cidNo, referenceNo) => {
+    latestDuplicateCheckRef.current = key;
+    const message = await fetchAlreadyAppliedMessage(
+      applicationNo,
+      cidNo,
+      referenceNo,
+    );
+    // ignore the answer when a newer value was entered meanwhile
+    const isLatest = latestDuplicateCheckRef.current === key;
+    setAlreadyAppliedMessage((prev) => (isLatest ? message : prev));
+    if (isLatest && message) toast.error(message);
+  };
+
+  const clearAlreadyApplied = () => {
+    latestDuplicateCheckRef.current = "";
+    setAlreadyAppliedMessage("");
+  };
+
+  const debouncedCheckReference = useCallback(
+    debounce((referenceNo) => {
+      if (referenceNo) checkAlreadyApplied(referenceNo, null, referenceNo);
+    }, 600),
+    [],
+  );
+
   const fetchCitizenDetails = async (citizenId) => {
     if (!citizenId || citizenId.length !== 11) {
       return;
     }
     setGyalsungDetails(null);
+    checkAlreadyApplied(citizenId, citizenId, null);
 
     setFetchingCitizen(true);
     setHasCheckedAcademicData(false);
@@ -777,6 +828,11 @@ const ApplyCourse = () => {
         if (response.status === 200 || response.status === 201) {
           toast.success("Application submitted successfully!");
           navigate(-1);
+        } else {
+          // the service returns (not throws) errors, e.g. 409 already applied
+          toast.error(
+            response.response?.data?.message || "Failed to submit application",
+          );
         }
       } catch (error) {
         console.error("Error submitting application:", error);
@@ -800,6 +856,10 @@ const ApplyCourse = () => {
   }, [formik.values.presentDzongkhagId]);
 
   const handleNext = async () => {
+    if (alreadyAppliedMessage) {
+      toast.error(alreadyAppliedMessage);
+      return;
+    }
     const currentSteps = getSteps();
     const fields = getStepFields(activeStep);
 
@@ -1065,6 +1125,7 @@ const ApplyCourse = () => {
                       formik.handleChange(e);
                       formik.setFieldValue("cidNo", "");
                       formik.setFieldValue("referenceNo", "");
+                      clearAlreadyApplied();
                       formik.setFieldValue("name", "");
                       formik.setFieldValue("dob", "");
                       formik.setFieldValue("genderId", "");
@@ -1112,6 +1173,7 @@ const ApplyCourse = () => {
                             if (value.length === 11) {
                               debouncedFetchCitizen(value);
                             } else if (value.length < 11) {
+                              clearAlreadyApplied();
                               formik.setFieldValue("name", "");
                               formik.setFieldValue("dob", "");
                               formik.setFieldValue("genderId", "");
@@ -1125,10 +1187,16 @@ const ApplyCourse = () => {
                           }
                         }}
                         onBlur={formik.handleBlur}
-                        error={
-                          formik.touched.cidNo && Boolean(formik.errors.cidNo)
-                        }
-                        helperText={formik.touched.cidNo && formik.errors.cidNo}
+                        error={fieldHasError(
+                          formik,
+                          "cidNo",
+                          alreadyAppliedMessage,
+                        )}
+                        helperText={fieldHelperText(
+                          formik,
+                          "cidNo",
+                          alreadyAppliedMessage,
+                        )}
                         slotProps={{
                           input: {
                             endAdornment: fetchingCitizen && (
@@ -1180,16 +1248,22 @@ const ApplyCourse = () => {
                         name="referenceNo"
                         size="small"
                         value={formik.values.referenceNo}
-                        onChange={formik.handleChange}
+                        onChange={(e) => {
+                          formik.handleChange(e);
+                          clearAlreadyApplied();
+                          debouncedCheckReference(e.target.value.trim());
+                        }}
                         onBlur={formik.handleBlur}
-                        error={
-                          formik.touched.referenceNo &&
-                          Boolean(formik.errors.referenceNo)
-                        }
-                        helperText={
-                          formik.touched.referenceNo &&
-                          formik.errors.referenceNo
-                        }
+                        error={fieldHasError(
+                          formik,
+                          "referenceNo",
+                          alreadyAppliedMessage,
+                        )}
+                        helperText={fieldHelperText(
+                          formik,
+                          "referenceNo",
+                          alreadyAppliedMessage,
+                        )}
                       />
                     </Grid>
 
@@ -1962,7 +2036,7 @@ const ApplyCourse = () => {
                   type="submit"
                   variant="contained"
                   size="small"
-                  disabled={loading}
+                  disabled={loading || Boolean(alreadyAppliedMessage)}
                   startIcon={
                     loading ? (
                       <CircularProgress size={18} />
@@ -1980,6 +2054,7 @@ const ApplyCourse = () => {
                   type="button"
                   variant="contained"
                   onClick={handleNext}
+                  disabled={Boolean(alreadyAppliedMessage)}
                   size="small"
                   endIcon={<FastForwardIcon />}
                   sx={{ borderRadius: 1.5, px: 3 }}

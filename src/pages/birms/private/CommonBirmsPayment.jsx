@@ -39,7 +39,7 @@ import FastRewindIcon from "@mui/icons-material/FastRewind";
 import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import BirmsPaymentService from "../../../api/services/internal/birms/BirmsPaymentService";
 import { useSelector } from "react-redux";

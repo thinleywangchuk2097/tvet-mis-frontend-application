@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import {
   TextField,
   Button,
@@ -17,7 +17,7 @@ import {
   ArrowBack as ArrowBackIcon,
 } from "@mui/icons-material";
 import UserProfileService from "../../../api/services/internal/userprofile/UserProfileService";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "react-router";
 import slide7 from "../../../assets/slider/slide7.png"; // background image
 
 const ForgotPasswordPage = () => {

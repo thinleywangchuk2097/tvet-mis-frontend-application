@@ -48,7 +48,7 @@ import SkipNextIcon from "@mui/icons-material/SkipNext";
 import SkipPreviousIcon from "@mui/icons-material/SkipPrevious";
 import CheckIcon from "@mui/icons-material/Check";
 import FileDownload from "../../../components/file/FileDownload";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import ApplyAccreditedCourseService from "../../../api/services/internal/course/ApplyAccreditedCourseService";

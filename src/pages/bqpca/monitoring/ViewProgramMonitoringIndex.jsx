@@ -28,7 +28,7 @@ import ReplayIcon from "@mui/icons-material/Replay";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useSelector } from "react-redux";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import ProgramMonitoringService from "../../../api/services/internal/monitoring/ProgramMonitoringService";
 import CommonService from "../../../api/services/internal/common/CommonService";
 import FileDownload from "../../../components/file/FileDownload";

@@ -49,6 +49,7 @@ import NoticeTicker from "./NoticeTicker";
 import KeyIndicatorsTable from "./glance/KeyIndicatorsTable";
 import ProviderSplitCard from "./glance/ProviderSplitCard";
 import DistributionCharts from "./glance/DistributionCharts";
+import useKeyIndicators from "./glance/useKeyIndicators";
 import PublicPageService from "../../api/services/internal/public/PublicPageService";
 
 // ── Slider images
@@ -280,6 +281,8 @@ Surface.propTypes = { children: PropTypes.node, sx: PropTypes.object };
 const PublicIndex = () => {
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [slide, setSlide] = useState(0);
+  // live indicator figures for the "TVET at a glance" table and split card
+  const keyIndicators = useKeyIndicators();
   const timerRef = useRef(null);
 
   // Track Application state
@@ -778,7 +781,7 @@ const PublicIndex = () => {
           {/* Indicators, provider split, enrolment and where TVET happens */}
           <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid size={{ xs: 12, lg: 7 }} sx={{ display: "flex", minWidth: 0, "& > *": { flex: 1, minWidth: 0 } }}>
-              <KeyIndicatorsTable />
+              <KeyIndicatorsTable {...keyIndicators} />
             </Grid>
             {/* public / private split, sector and Dzongkhag charts in one column */}
             <Grid size={{ xs: 12, lg: 5 }}>
@@ -791,7 +794,7 @@ const PublicIndex = () => {
                   "& > :last-child": { flex: 1 },
                 }}
               >
-                <ProviderSplitCard />
+                <ProviderSplitCard {...keyIndicators} />
                 {/* sector and Dzongkhag charts side by side */}
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, sm: 6 }} sx={{ display: "flex", minWidth: 0, "& > *": { flex: 1, minWidth: 0 } }}>

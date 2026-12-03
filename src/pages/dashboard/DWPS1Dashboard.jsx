@@ -32,7 +32,7 @@ import {
   YAxis,
 } from "recharts";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import RefreshIcon from "@mui/icons-material/Refresh";

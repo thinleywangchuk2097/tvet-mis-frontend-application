@@ -117,6 +117,7 @@ import ProgramRegistration from "../pages/assessment-centre/registration/Program
 import AssessmentCentreResult from "../pages/assessment-centre/assessment-result/AssessmentCentreResult";
 //registration
 import AddTrainerIndex from "../pages/trainer/AddTrainerIndex";
+import ViewAddTrainerIndex from "../pages/trainer/ViewAddTrainerIndex";
 
 //NCS Management
 import CreateNcsIndex from "../pages/bqpca/nac/CreateNcsIndex";
@@ -239,7 +240,8 @@ export const privateRoutes = [
         element: <ViewInstituteChange />,
       },
       { path: "view-subject-index/:applicationNo", element: <ViewSubjectIndex /> },
-      { path: "view-tutor-index/:applicationNo", element: <ViewTutorIndex /> }
+      { path: "view-tutor-index/:applicationNo", element: <ViewTutorIndex /> },
+      { path: "view-add-trainer-index/:applicationNo", element: <ViewAddTrainerIndex /> },
     ],
   },
   {

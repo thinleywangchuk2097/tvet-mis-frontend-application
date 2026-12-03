@@ -39,7 +39,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import LockIcon from "@mui/icons-material/Lock";
 import { useSelector } from "react-redux";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import TotService from "../../../api/services/internal/tot/TotService";
 import { downloadTotMarkSheets } from "../../../utils/pdf/totMarkSheetPdf";

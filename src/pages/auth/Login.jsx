@@ -25,7 +25,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import QRNDIlogo from "../../assets/images/ndibg.svg";
 import slide5 from "../../assets/slider/slide5.png"; // background image
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useState } from "react";
 
 const validationSchema = Yup.object({

@@ -4,7 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import Sidebar from "../components/auth/Sidebar";
 import Header from "../components/auth/Header";
 import Footer from "../components/auth/Footer";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 
 const drawerWidth = 240;
 const headerHeight = 64;

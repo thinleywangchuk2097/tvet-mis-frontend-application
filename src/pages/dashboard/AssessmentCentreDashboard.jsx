@@ -33,7 +33,7 @@ import {
   YAxis,
 } from "recharts";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
 import ReplayIcon from "@mui/icons-material/Replay";
 import MenuBookIcon from "@mui/icons-material/MenuBook";

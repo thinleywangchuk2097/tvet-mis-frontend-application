@@ -80,13 +80,37 @@ const SEARCH_FIELD_SX = {
 };
 
 // Active (green) / Inactive (grey) chip, sized like the programme status chips
-const statusChipSx = (active) => ({
-  backgroundColor: active ? "#4caf50" : "#9e9e9e",
-  color: "white",
-  fontWeight: "medium",
-  minWidth: "100px",
-  "& .MuiChip-label": { px: 1.5, py: 0.5 },
-});
+const statusChipSx = (active) => statusColorSx(active ? "#4caf50" : "#9e9e9e");
+
+// Add Trainer approval (workflow) statuses; approved trainers have status 1
+const WORKFLOW_STATUS = {
+  55: { label: "Submitted", color: "#ed6c02" },
+  56: { label: "Verified", color: "#0288d1" },
+  58: { label: "Rejected", color: "#d32f2f" },
+};
+
+// Chip text and colour: approval status while in review / rejected, else Active / Inactive
+const trainerStatusChip = (trainer) => {
+  const workflow = WORKFLOW_STATUS[trainer.statusId];
+  if (workflow) {
+    return {
+      label: trainer.statusName || workflow.label,
+      sx: statusColorSx(workflow.color),
+    };
+  }
+  const active = trainer.active !== "N";
+  return { label: active ? "Active" : "Inactive", sx: statusChipSx(active) };
+};
+
+function statusColorSx(color) {
+  return {
+    backgroundColor: color,
+    color: "white",
+    fontWeight: "medium",
+    minWidth: "100px",
+    "& .MuiChip-label": { px: 1.5, py: 0.5 },
+  };
+}
 
 // Bordered form section with a bold title and divider
 const FormSection = ({ title, children }) => (
@@ -126,7 +150,6 @@ const submitLabel = (loading, dialogMode) => {
   if (loading) return "Saving...";
   return dialogMode === "add" ? "Save Trainer" : "Update Trainer";
 };
-
 
 const AddTrainerIndex = () => {
   const [trainers, setTrainers] = useState([]);
@@ -206,7 +229,8 @@ const AddTrainerIndex = () => {
   const fetchTrainers = async (instId) => {
     setLoading(true);
     try {
-      const response = await AddTrainerService.getAllTrainer(
+      // includes trainers awaiting approval and rejected ones
+      const response = await AddTrainerService.getInstituteTrainers(
         instId,
         access_token,
       );
@@ -268,6 +292,9 @@ const AddTrainerIndex = () => {
       specialization: trainer.specialization || "",
       description: trainer.description || "",
       active: trainer.is_active || "Y",
+      statusId: Number(trainer.status_id ?? 1),
+      statusName: trainer.status_name || "",
+      applicationNo: trainer.application_no || "",
       joiningDate: trainer.joining_date,
       files: trainer.files || [],
       courses: coursesWithNames,
@@ -355,7 +382,9 @@ const AddTrainerIndex = () => {
 
   // trainer courses are the institute's approved BQF (accredited) courses
   const getCourseName = (courseId) => {
-    const course = accreditedCourses.find((c) => String(c.id) === String(courseId));
+    const course = accreditedCourses.find(
+      (c) => String(c.id) === String(courseId),
+    );
     return getCourseLabel(course) || `Course ID: ${courseId}`;
   };
 
@@ -761,9 +790,9 @@ const AddTrainerIndex = () => {
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={trainer.active === "N" ? "Inactive" : "Active"}
+                      label={trainerStatusChip(trainer).label}
                       size="small"
-                      sx={statusChipSx(trainer.active !== "N")}
+                      sx={trainerStatusChip(trainer).sx}
                     />
                   </TableCell>
                   <TableCell align="center" sx={{ whiteSpace: "nowrap" }}>

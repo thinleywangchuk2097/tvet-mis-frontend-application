@@ -48,7 +48,7 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { toast } from "react-toastify";
 import QualityStandardCheckListService from "../../api/services/internal/master/QualityStandardCheckListService";
 import {

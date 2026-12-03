@@ -27,7 +27,12 @@ const GlancePanel = ({ icon, title, subtitle, action, children, sx }) => (
       spacing={1.5}
       sx={{ mb: 1.25 }}
     >
-      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+      <Stack
+        direction="row"
+        spacing={1.25}
+        alignItems="center"
+        sx={{ minWidth: 0 }}
+      >
         {icon && (
           <Box
             sx={{
@@ -48,7 +53,12 @@ const GlancePanel = ({ icon, title, subtitle, action, children, sx }) => (
         <Box sx={{ minWidth: 0 }}>
           <Typography
             component="h3"
-            sx={{ fontWeight: 700, fontSize: "0.98rem", color: NAVY, lineHeight: 1.3 }}
+            sx={{
+              fontWeight: 700,
+              fontSize: "0.98rem",
+              color: NAVY,
+              lineHeight: 1.3,
+            }}
           >
             {title}
           </Typography>
@@ -61,7 +71,11 @@ const GlancePanel = ({ icon, title, subtitle, action, children, sx }) => (
       </Stack>
       {action}
     </Stack>
-    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>{children}</Box>
+    <Box
+      sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}
+    >
+      {children}
+    </Box>
   </Paper>
 );
 

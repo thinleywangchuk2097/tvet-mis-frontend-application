@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Box,
-  Skeleton,
-} from "@mui/material";
+import { Box, Skeleton } from "@mui/material";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import {
@@ -20,13 +17,17 @@ import { BLUE, INK, LINE, NAVY, fmt } from "./glanceData";
 import PublicPageService from "../../../api/services/internal/public/PublicPageService";
 import CommonService from "../../../api/services/internal/common/CommonService";
 
-
 const listOf = (res) => (Array.isArray(res?.data) ? res.data : []);
 
 const ChartSkeleton = () => (
   <Box>
     {[...Array(8)].map((_, i) => (
-      <Skeleton key={i} variant="rounded" height={14} sx={{ mb: 1.2, width: `${90 - i * 8}%` }} />
+      <Skeleton
+        key={i}
+        variant="rounded"
+        height={14}
+        sx={{ mb: 1.2, width: `${90 - i * 8}%` }}
+      />
     ))}
   </Box>
 );
@@ -58,7 +59,14 @@ UprightTick.propTypes = {
 const Columns = ({ data, color, unit }) => {
   if (!data.some((d) => d.value > 0)) {
     return (
-      <Box sx={{ py: 3, textAlign: "center", color: "text.secondary", fontSize: "0.85rem" }}>
+      <Box
+        sx={{
+          py: 3,
+          textAlign: "center",
+          color: "text.secondary",
+          fontSize: "0.85rem",
+        }}
+      >
         No data available yet
       </Box>
     );
@@ -72,7 +80,11 @@ const Columns = ({ data, color, unit }) => {
     // fills whatever height the card has (bars get at least ~90px)
     <Box sx={{ flex: 1, minHeight: 60 + labelHeight, height: "100%" }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 4, right: 2, bottom: 0, left: 0 }} barCategoryGap="18%">
+        <BarChart
+          data={data}
+          margin={{ top: 4, right: 2, bottom: 0, left: 0 }}
+          barCategoryGap="18%"
+        >
           <XAxis
             dataKey="name"
             interval={0}
@@ -98,7 +110,12 @@ const Columns = ({ data, color, unit }) => {
             separator=""
             contentStyle={{ borderRadius: 8, fontSize: 12 }}
           />
-          <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} maxBarSize={18}>
+          <Bar
+            dataKey="value"
+            fill={color}
+            radius={[4, 4, 0, 0]}
+            maxBarSize={18}
+          >
             {/* numbers on top only when bars are wide enough; hover always shows them */}
             {data.length <= 10 && (
               <LabelList
@@ -115,7 +132,9 @@ const Columns = ({ data, color, unit }) => {
   );
 };
 Columns.propTypes = {
-  data: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string, value: PropTypes.number })).isRequired,
+  data: PropTypes.arrayOf(
+    PropTypes.shape({ name: PropTypes.string, value: PropTypes.number }),
+  ).isRequired,
   color: PropTypes.string.isRequired,
   unit: PropTypes.string.isRequired,
 };
@@ -136,7 +155,10 @@ const DistributionCharts = ({ part }) => {
     let alive = true;
     const calls = isSector
       ? [PublicPageService.getCourseBySector()]
-      : [CommonService.getAllDzongkhags(), PublicPageService.getAllInstitutes()];
+      : [
+          CommonService.getAllDzongkhags(),
+          PublicPageService.getAllInstitutes(),
+        ];
     Promise.all(calls).then((res) => {
       if (!alive) return;
       if (isSector) {
@@ -165,7 +187,8 @@ const DistributionCharts = ({ part }) => {
   const dzongkhagData = useMemo(() => {
     const counts = {};
     institutes.forEach((i) => {
-      if (i.dzongkhag_id) counts[i.dzongkhag_id] = (counts[i.dzongkhag_id] || 0) + 1;
+      if (i.dzongkhag_id)
+        counts[i.dzongkhag_id] = (counts[i.dzongkhag_id] || 0) + 1;
     });
     return dzongkhags
       .map((d) => ({ name: d.dzonkhagName, value: counts[d.id] || 0 }))
@@ -206,7 +229,11 @@ const DistributionCharts = ({ part }) => {
           : "Where training providers are located"
       }
     >
-      {loading ? <ChartSkeleton /> : <Columns data={dzongkhagData} color={NAVY} unit="providers" />}
+      {loading ? (
+        <ChartSkeleton />
+      ) : (
+        <Columns data={dzongkhagData} color={NAVY} unit="providers" />
+      )}
     </GlancePanel>
   );
 };

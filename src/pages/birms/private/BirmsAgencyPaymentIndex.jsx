@@ -39,7 +39,7 @@ import SettingsSuggestIcon from "@mui/icons-material/SettingsSuggest";
 import LockResetIcon from "@mui/icons-material/LockReset";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import CommonService from "../../../api/services/internal/common/CommonService";
 import PublicPageService from "../../../api/services/internal/public/PublicPageService";
 import BirmsPaymentService from "../../../api/services/internal/birms/BirmsPaymentService";

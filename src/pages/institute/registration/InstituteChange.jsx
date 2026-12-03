@@ -48,7 +48,7 @@ import DescriptionIcon from "@mui/icons-material/Description";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import InstituteRegistrationService from "../../../api/services/internal/registration/InstituteRegistrationService";
 import DatahubService from "../../../api/services/external/datahub/DatahubService";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 // ==================== CONSTANTS ====================
 const CHANGE_TYPES = {

@@ -45,7 +45,7 @@ import CommonService from "../../../api/services/internal/common/CommonService";
 import InstituteProposalService from "../../../api/services/internal/registration/InstituteProposalService";
 import InstituteRegistrationService from "../../../api/services/internal/registration/InstituteRegistrationService";
 import DatahubService from "../../../api/services/external/datahub/DatahubService";
-import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { useParams, useLocation, useNavigate } from "react-router";
 
 // Constants
 const TABLE_STYLE = {
