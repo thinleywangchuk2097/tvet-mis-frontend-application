@@ -21,6 +21,7 @@ import SchoolIcon from "@mui/icons-material/School";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import SecurityIcon from "@mui/icons-material/Security";
 import CloseIcon from "@mui/icons-material/Close";
 import PolicyIcon from "@mui/icons-material/Policy";
 import GavelIcon from "@mui/icons-material/Gavel";
@@ -102,8 +103,8 @@ const FooterLink = ({ children, href = "#" }) => (
   </Box>
 );
 
-// ── Contact item with colored icon chip
-const ContactItem = ({ icon, text, color = P }) => (
+// ── Contact item with colored icon chip (href: the text opens that page in a new tab)
+const ContactItem = ({ icon, text, color = P, href }) => (
   <Stack direction="row" spacing={1.2} alignItems="flex-start" sx={{ mb: 1.4 }}>
     <Box
       sx={{
@@ -122,11 +123,21 @@ const ContactItem = ({ icon, text, color = P }) => (
       {icon}
     </Box>
     <Typography
+      {...(href
+        ? {
+            component: Link,
+            href,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            underline: "none",
+          }
+        : {})}
       sx={{
         color: TXT,
         fontSize: "0.77rem",
         lineHeight: 1.6,
         pt: 0.3,
+        ...(href && { transition: "color 0.2s", "&:hover": { color: W } }),
       }}
     >
       {text}
@@ -611,7 +622,7 @@ const Footer = () => {
           </Grid>
 
           {/* Col 2 — Quick Links */}
-          <Grid size={{ xs: 12, md: 3 }}>
+          <Grid size={{ xs: 12, md: 2 }}>
             <FooterHeading>Quick Links</FooterHeading>
             <FooterLink href="/">Home</FooterLink>
             <FooterLink href="/result/assessment-result">
@@ -628,7 +639,7 @@ const Footer = () => {
           </Grid>
 
           {/* Col 3 — Contact Us */}
-          <Grid size={{ xs: 12, md: 5 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <FooterHeading>Contact Us</FooterHeading>
 
             <ContactItem
@@ -707,6 +718,25 @@ const Footer = () => {
                 </Box>
               </Stack>
             </Box>
+          </Grid>
+
+          {/* Col 4 — Vulnerability Disclosure Policy (GovTech Agency) */}
+          <Grid size={{ xs: 12, md: 3 }}>
+            <FooterHeading>Vulnerability Disclosure Policy</FooterHeading>
+            <Typography
+              sx={{ fontSize: "0.78rem", lineHeight: 1.8, mb: 2, color: TXT }}
+            >
+              GovTech Agency is committed to ensuring the security and resilience
+              of government digital infrastructure, maintaining system
+              availability, and protecting public information from unauthorized
+              access or disclosure.
+            </Typography>
+            <ContactItem
+              icon={<SecurityIcon sx={{ fontSize: 15 }} />}
+              text="Vulnerability Disclosure Policy"
+              color="#66bb6a"
+              href="https://tech.gov.bt/Vulnerability-Disclosure-Policy/"
+            />
           </Grid>
         </Grid>
       </Box>
