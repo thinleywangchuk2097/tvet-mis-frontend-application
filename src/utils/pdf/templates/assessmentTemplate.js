@@ -11,11 +11,19 @@ const DIPLOMA_LEVEL_IDS = [111, 112];
 /** Certificate font (registered in assessmentCertificatePdf.js). */
 const FONT = "Cambria";
 
-const BODY_SIZE = 14; // running text
-const VALUE_SIZE = 16; // name, CID, programme title
-const RESULT_SIZE = 18; // COMPETENT
+const BODY_SIZE = 13; // running text
+const VALUE_SIZE = 15; // name, CID, programme title
+const RESULT_SIZE = 17; // COMPETENT
 const FOOTER_SIZE = 10; // Certificate No / Issued in / Assessment Venue (above the seal and signature)
-const MARKS_SIZE = 13; // Statement of Marks
+const MARKS_SIZE = 12; // Statement of Marks
+
+// Page 1 wording: a little smaller, tighter lines, centred on the round emblem of the background
+const P1_BODY_SIZE = 12;
+const P1_VALUE_SIZE = 14; // name, CID, programme
+const P1_RESULT_SIZE = 16; // COMPETENT
+const P1_LINE_GAP = 8.5; // mm between baselines
+const CIRCLE_CENTER_Y = 148; // mm, centre of the emblem circle on assessment-bg.png
+const BASELINE_TO_MIDDLE = 1.5; // mm, a baseline sits this far below the middle of its text
 
 const LEFT_X = 25.4; // page-2 text margin
 const RIGHT_X = 188.4; // page-2 right edge (unit codes are right-aligned here)
@@ -36,21 +44,28 @@ const centerText = (doc, text, y, { size = BODY_SIZE, bold = false } = {}) => {
 };
 
 /** Centered line: normal prefix + bold value (value may be larger). */
-const centerPrefixValue = (doc, prefix, value, y) => {
+const centerPrefixValue = (
+  doc,
+  prefix,
+  value,
+  y,
+  { prefixSize = BODY_SIZE, valueSize = VALUE_SIZE } = {},
+) => {
   doc.setFont(FONT, "normal");
-  doc.setFontSize(BODY_SIZE);
+  doc.setFontSize(prefixSize);
   const prefixWidth = doc.getTextWidth(prefix);
   doc.setFont(FONT, "bold");
-  doc.setFontSize(VALUE_SIZE);
+  doc.setFontSize(valueSize);
   const valueWidth = doc.getTextWidth(value);
-  const startX = (doc.internal.pageSize.getWidth() - prefixWidth - valueWidth) / 2;
+  const startX =
+    (doc.internal.pageSize.getWidth() - prefixWidth - valueWidth) / 2;
 
   doc.setTextColor(...TEXT);
   doc.setFont(FONT, "normal");
-  doc.setFontSize(BODY_SIZE);
+  doc.setFontSize(prefixSize);
   doc.text(prefix, startX, y);
   doc.setFont(FONT, "bold");
-  doc.setFontSize(VALUE_SIZE);
+  doc.setFontSize(valueSize);
   doc.text(value, startX + prefixWidth, y);
 };
 
@@ -154,37 +169,54 @@ export const renderAssessmentPage1 = (doc, record) => {
     record.overall_result || record.result || "COMPETENT",
   ).toUpperCase();
 
-  centerText(doc, "This is to certify that", 88.5);
-  centerText(doc, record.applicant_name ?? "N/A", 99.9, {
-    size: VALUE_SIZE,
-    bold: true,
-  });
-  centerPrefixValue(
-    doc,
-    "bearing Citizenship Identity Card No: ",
-    String(record.cid_no ?? "N/A"),
-    112.0,
-  );
-
-  if (isRPL) {
-    centerText(doc, "has been assessed through the", 123.3);
-    centerText(doc, "Recognition of Prior Learning (RPL) System", 134.1, {
-      bold: true,
-    });
-    centerText(doc, "under the Bhutan Qualifications Framework in:", 144.9);
-    centerText(doc, programme, 156.4, { size: VALUE_SIZE, bold: true });
-    centerText(doc, "and is awarded the certificate as", 167.8);
-    centerText(doc, result, 179.8, { size: RESULT_SIZE, bold: true });
-  } else {
-    centerText(
-      doc,
-      "has been assessed under the Bhutan Qualifications Framework in:",
-      123.3,
-    );
-    centerText(doc, programme, 134.8, { size: VALUE_SIZE, bold: true });
-    centerText(doc, "and is awarded the certificate as", 146.2);
-    centerText(doc, result, 158.3, { size: RESULT_SIZE, bold: true });
-  }
+  const body = { size: P1_BODY_SIZE };
+  const value = { size: P1_VALUE_SIZE, bold: true };
+  const lines = [
+    (y) => centerText(doc, "This is to certify that", y, body),
+    (y) => centerText(doc, record.applicant_name ?? "N/A", y, value),
+    (y) =>
+      centerPrefixValue(
+        doc,
+        "bearing Citizenship Identity Card No: ",
+        String(record.cid_no ?? "N/A"),
+        y,
+        { prefixSize: P1_BODY_SIZE, valueSize: P1_VALUE_SIZE },
+      ),
+    ...(isRPL
+      ? [
+          (y) => centerText(doc, "has been assessed through the", y, body),
+          (y) =>
+            centerText(doc, "Recognition of Prior Learning (RPL) System", y, {
+              size: P1_BODY_SIZE,
+              bold: true,
+            }),
+          (y) =>
+            centerText(
+              doc,
+              "under the Bhutan Qualifications Framework in:",
+              y,
+              body,
+            ),
+        ]
+      : [
+          (y) =>
+            centerText(
+              doc,
+              "has been assessed under the Bhutan Qualifications Framework in:",
+              y,
+              body,
+            ),
+        ]),
+    (y) => centerText(doc, programme, y, value),
+    (y) => centerText(doc, "and is awarded the certificate as", y, body),
+    (y) => centerText(doc, result, y, { size: P1_RESULT_SIZE, bold: true }),
+  ];
+  // the block's middle sits on the circle's centre
+  const firstY =
+    CIRCLE_CENTER_Y -
+    ((lines.length - 1) * P1_LINE_GAP) / 2 +
+    BASELINE_TO_MIDDLE;
+  lines.forEach((draw, i) => draw(firstY + i * P1_LINE_GAP));
 
   // ---- Certificate No / Issued in / Assessment Venue ----
   // As in the BQPCA sample: below the result, above the seal (seal top ≈ 220mm)
@@ -213,7 +245,14 @@ export const renderAssessmentPage1 = (doc, record) => {
   }
   const venue = buildAssessmentVenue(record);
   if (venue) {
-    drawLabelValue(doc, "Assessment Venue", venue, FOOTER_X, footerY, footerWidth);
+    drawLabelValue(
+      doc,
+      "Assessment Venue",
+      venue,
+      FOOTER_X,
+      footerY,
+      footerWidth,
+    );
   }
 };
 
@@ -258,7 +297,8 @@ export const renderAssessmentPage2 = (doc, record) => {
     if (u.code) {
       const codeText = `(${u.code})`;
       const codeWidth = doc.getTextWidth(codeText);
-      const lastLineEnd = titleX + doc.getTextWidth(lines[lines.length - 1] || "");
+      const lastLineEnd =
+        titleX + doc.getTextWidth(lines[lines.length - 1] || "");
       // code goes on the last title line; if it would touch the title, put it on its own line
       if (lastLineEnd + 4 > RIGHT_X - codeWidth) lastY += lineGap;
       doc.text(codeText, RIGHT_X, lastY, { align: "right" });
@@ -267,7 +307,8 @@ export const renderAssessmentPage2 = (doc, record) => {
   });
 
   // ---- Statement of Marks (diploma levels only) ----
-  if (!DIPLOMA_LEVEL_IDS.includes(Number(record.certification_level_id))) return;
+  if (!DIPLOMA_LEVEL_IDS.includes(Number(record.certification_level_id)))
+    return;
 
   const internal = record.internal_assessment_mark;
   const theory = record.theory_assessment_mark;
@@ -295,7 +336,12 @@ export const renderAssessmentPage2 = (doc, record) => {
   doc.rect(tableLeft, top, colW * 4, headH + rowH);
   doc.line(tableLeft, top + headH, tableLeft + colW * 4, top + headH);
   for (let c = 1; c < 4; c++) {
-    doc.line(tableLeft + colW * c, top, tableLeft + colW * c, top + headH + rowH);
+    doc.line(
+      tableLeft + colW * c,
+      top,
+      tableLeft + colW * c,
+      top + headH + rowH,
+    );
   }
 
   const headers = [
