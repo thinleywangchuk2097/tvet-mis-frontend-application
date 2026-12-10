@@ -339,8 +339,14 @@ const PublicationFormsIndex = () => {
           />
         </Stack>
 
-        <TableContainer>
-          <Table size="small">
+        <TableContainer sx={{ border: "1px solid", borderColor: "divider", borderRadius: 1 }}>
+          <Table
+            size="small"
+            sx={{
+              // a line around every cell
+              "& th, & td": { border: "1px solid", borderColor: "divider" },
+            }}
+          >
             <TableHead>
               <TableRow sx={{ "& th": { fontWeight: 700, bgcolor: alpha(NAVY, 0.03) } }}>
                 <TableCell width={50}>#</TableCell>
@@ -433,7 +439,7 @@ const PublicationFormsIndex = () => {
       </Paper>
 
       {/* Add / edit */}
-      <Dialog open={dialogOpen} onClose={closeDialog} fullWidth maxWidth="sm">
+      <Dialog open={dialogOpen} onClose={closeDialog} fullWidth maxWidth="md">
         <DialogTitle sx={{ fontWeight: 700 }}>
           {form.id ? "Edit document" : "Add document"}
         </DialogTitle>
@@ -515,7 +521,9 @@ const PublicationFormsIndex = () => {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 1.5 }}>
-          <Button onClick={closeDialog} disabled={saving}>Cancel</Button>
+          <Button variant="contained" color="error" onClick={closeDialog} disabled={saving}>
+            Cancel
+          </Button>
           <Button
             variant="contained"
             onClick={save}
@@ -537,7 +545,14 @@ const PublicationFormsIndex = () => {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setToDelete(null)} disabled={deleting}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => setToDelete(null)}
+            disabled={deleting}
+          >
+            Cancel
+          </Button>
           <Button color="error" variant="contained" onClick={confirmDelete} disabled={deleting}>
             {deleting ? "Deleting…" : "Delete"}
           </Button>

@@ -23,7 +23,6 @@ import {
   CircularProgress,
   Box,
   Avatar,
-  Tooltip,
   Radio,
   RadioGroup,
   FormControlLabel,
@@ -578,19 +577,6 @@ const AddTrainerIndex = () => {
     files: Yup.array().min(0, "Optional"),
   });
 
-  const fileToBase64 = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () =>
-        resolve({
-          name: file.name,
-          content: reader.result.split(",")[1],
-          contentType: file.type || "application/octet-stream",
-        });
-      reader.onerror = reject;
-    });
-
   const handleSubmit = async (values, { resetForm, setSubmitting }) => {
     if (!instituteId) {
       toast.error("Institute ID not available. Please refresh the page.");
@@ -600,10 +586,6 @@ const AddTrainerIndex = () => {
     setLoading(true);
 
     try {
-      const processedFiles = await Promise.all(
-        values.files.map((file) => fileToBase64(file)),
-      );
-
       const payload = {
         id: dialogMode === "edit" ? values.id : null,
         citizenId: values.citizenId || null,

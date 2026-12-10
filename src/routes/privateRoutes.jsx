@@ -239,9 +239,15 @@ export const privateRoutes = [
         path: "view-institute-change/:applicationNo",
         element: <ViewInstituteChange />,
       },
-      { path: "view-subject-index/:applicationNo", element: <ViewSubjectIndex /> },
+      {
+        path: "view-subject-index/:applicationNo",
+        element: <ViewSubjectIndex />,
+      },
       { path: "view-tutor-index/:applicationNo", element: <ViewTutorIndex /> },
-      { path: "view-add-trainer-index/:applicationNo", element: <ViewAddTrainerIndex /> },
+      {
+        path: "view-add-trainer-index/:applicationNo",
+        element: <ViewAddTrainerIndex />,
+      },
     ],
   },
   {
@@ -320,9 +326,6 @@ export const privateRoutes = [
       { path: "student-enrollment", element: <StudentEnrollmentIndex /> },
     ],
   },
-  { path: "publication-forms", element: <PublicationFormsIndex /> },
-  { path: "public-notices", element: <PublicNoticesIndex /> },
-  { path: "feedback-complaints", element: <FeedbackComplaintsIndex /> },
   {
     path: "announcement",
     children: [
@@ -412,8 +415,14 @@ export const privateRoutes = [
       { path: "trainee-report-index", element: <TraineeReportIndex /> },
       { path: "trainer-report-index", element: <TrainerReportListIndex /> },
       { path: "assessment-report-index", element: <AssessmentReportIndex /> },
-       { path: "assessor-accreditor-auditor-report", element: <AssessorAccreditorAuditorReport /> },
-       { path: "bqf-rpl-nonbqf-programmes-report", element: <BQFRPLNonBQFProgrammesReport /> }
+      {
+        path: "assessor-accreditor-auditor-report",
+        element: <AssessorAccreditorAuditorReport />,
+      },
+      {
+        path: "bqf-rpl-nonbqf-programmes-report",
+        element: <BQFRPLNonBQFProgrammesReport />,
+      },
     ],
   },
   {
@@ -448,14 +457,20 @@ export const privateRoutes = [
         path: "programme-accreditation-certificate",
         element: <AccreditationBQFProgrammeIndex />,
       },
-      { path: "certificate-printing-index", element: <CertificatePrintingIndex /> }
+      {
+        path: "certificate-printing-index",
+        element: <CertificatePrintingIndex />,
+      },
     ],
   },
-  //without children
-  { path: "/apply-qms-certification", element: <ApplyQmsCertification /> },
-  { path: "/track-trainee", element: <TrackTrainee /> },
   {
     path: "ncs",
     children: [{ path: "create-index", element: <CreateNcsIndex /> }],
   },
+  //without children
+  { path: "/apply-qms-certification", element: <ApplyQmsCertification /> },
+  { path: "/track-trainee", element: <TrackTrainee /> },
+  { path: "/publication-forms", element: <PublicationFormsIndex /> },
+  { path: "/public-notices", element: <PublicNoticesIndex /> },
+  { path: "/feedback-complaints", element: <FeedbackComplaintsIndex /> },
 ];
