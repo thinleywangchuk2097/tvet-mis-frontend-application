@@ -1,71 +1,72 @@
 // src/utils/pdf/templates/accreditationTemplate.js
-import { CAMBRIA } from "../fonts/cambriaFonts";
-
-/** Draw a centered "Label: value" line, both on the same baseline. */
-const drawField = (doc, label, value, y, centerX, options = {}) => {
-  const {
-    labelColor = [90, 90, 90],
-    valueColor = [25, 25, 25],
-    fontSize = 13,
-  } = options;
-
-  const labelText = `${label}: `;
-  const valueText = value ?? "N/A";
-
-  doc.setFontSize(fontSize);
-
-  doc.setFont(CAMBRIA, "bold");
-  const labelWidth = doc.getTextWidth(labelText);
-
-  doc.setFont(CAMBRIA, "normal");
-  const valueWidth = doc.getTextWidth(valueText);
-
-  const totalWidth = labelWidth + valueWidth;
-  const startX = centerX - totalWidth / 2;
-
-  doc.setFont(CAMBRIA, "bold");
-  doc.setTextColor(...labelColor);
-  doc.text(labelText, startX, y);
-
-  doc.setFont(CAMBRIA, "normal");
-  doc.setTextColor(...valueColor);
-  doc.text(valueText, startX + labelWidth, y);
-};
+// Programme accreditation certificate — same design as the registration certificate.
+import {
+  AUTHORITY,
+  GREY,
+  INK,
+  NAVY,
+  PT_TO_MM,
+  centeredText,
+  detailsBlock,
+  drawTitle,
+  formatDate,
+  hasText,
+  setFont,
+} from "./certificateLayout";
 
 export const renderAccreditation = (doc, record) => {
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const centerX = pageWidth / 2;
+  const centerX = doc.internal.pageSize.getWidth() / 2;
 
-  // ---- Title (just below the BQPA header) ----
-  doc.setFontSize(20);
-  doc.setFont(CAMBRIA, "bold");
-  doc.setTextColor(180, 90, 20);
-  doc.text("CERTIFICATE OF ACCREDITATION", centerX, 72, {
+  drawTitle(doc, "CERTIFICATE OF ACCREDITATION");
+
+  // ---- "This is to certify that the programme" + programme ----
+  setFont(doc, "normal", 13, GREY);
+  doc.text("This is to certify that the programme", centerX, 99, {
     align: "center",
   });
 
-  // ---- Fields — vertically centered inside the circle ----
-  // 7 fields × 10mm = 70mm block. Circle center ≈ 162mm.
-  // startY = 162 − (70 / 2) = 127.
-  let y = 127;
+  setFont(doc, "bold", 19, NAVY);
+  let y = centeredText(
+    doc,
+    record.programme_title || "N/A",
+    112,
+    19 * PT_TO_MM * 1.25,
+  );
 
-  drawField(doc, "Application No", record.application_no, y, centerX);
-  y += 10;
+  // ---- offered by + institute ----
+  setFont(doc, "normal", 12.5, GREY);
+  y = centeredText(doc, "offered by", y + 4, 6);
+  setFont(doc, "bold", 15, NAVY);
+  y = centeredText(
+    doc,
+    record.institute_name || "N/A",
+    y + 2,
+    15 * PT_TO_MM * 1.3,
+  );
 
-  drawField(doc, "Registration No", record.registration_no, y, centerX);
-  y += 10;
+  // ---- Statement ----
+  setFont(doc, "normal", 12.5, INK);
+  y = centeredText(
+    doc,
+    `has been duly accredited by ${AUTHORITY} under the Bhutan Qualifications Framework, in accordance with the applicable regulations and quality standards.`,
+    y + 6,
+    6.6,
+  );
 
-  drawField(doc, "Institute", record.institute_name, y, centerX);
-  y += 10;
-
-  drawField(doc, "Programme", record.programme_title, y, centerX);
-  y += 10;
-
-  drawField(doc, "Occupation", record.occupation_name, y, centerX);
-  y += 10;
-
-  drawField(doc, "Sector", record.sector_name, y, centerX);
-  y += 10;
-
-  drawField(doc, "Enrolment Capacity", record.enrolment_capacity, y, centerX);
+  // ---- Details (kept above the seal) ----
+  const rows = [];
+  if (hasText(record.sector_name)) rows.push(["Sector", record.sector_name]);
+  if (hasText(record.occupation_name))
+    rows.push(["Occupation", record.occupation_name]);
+  if (hasText(record.certification_level)) {
+    rows.push(["Certification Level", record.certification_level]);
+  }
+  if (hasText(record.curriculum_title)) {
+    rows.push(["Curriculum", record.curriculum_title]);
+  }
+  const accreditedOn = formatDate(record.registration_date);
+  if (accreditedOn) rows.push(["Accredited On", accreditedOn]);
+  const validUntil = formatDate(record.validity_date);
+  if (validUntil) rows.push(["Valid Until", validUntil]);
+  detailsBlock(doc, rows, y + 8, { size: 11, gap: 6.6 });
 };

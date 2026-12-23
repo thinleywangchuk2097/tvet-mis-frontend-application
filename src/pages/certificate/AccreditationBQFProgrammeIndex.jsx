@@ -228,8 +228,8 @@ const AccreditationBQFProgrammeIndex = () => {
               <TableCell>Programme Title</TableCell>
               <TableCell>Occupation</TableCell>
               <TableCell>Sector</TableCell>
-              <TableCell>Certification ID</TableCell>
-              <TableCell>Curriculum ID</TableCell>
+              <TableCell>Certification Level</TableCell>
+              <TableCell>Curriculum</TableCell>
               <TableCell>Enrolment Capacity</TableCell>
               <TableCell>Validity Date</TableCell>
               <TableCell align="center">
@@ -286,10 +286,10 @@ const AccreditationBQFProgrammeIndex = () => {
                   </TableCell>
                   <TableCell>{val(report, "sector_name", "sector")}</TableCell>
                   <TableCell>
-                    {val(report, "certification_id", "certificationId")}
+                    {val(report, "certification_level", "certificationLevel")}
                   </TableCell>
                   <TableCell>
-                    {val(report, "curriculum_id", "curriculumId")}
+                    {val(report, "curriculum_title", "curriculumTitle")}
                   </TableCell>
                   <TableCell>
                     {val(report, "enrolment_capacity", "enrolmentCapacity")}

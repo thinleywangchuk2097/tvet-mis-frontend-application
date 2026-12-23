@@ -24,6 +24,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { toast } from "react-toastify";
 import CourseEnrollmentService from "../../../api/services/internal/course/CourseEnrollmentService";
 import CommonService from "../../../api/services/internal/common/CommonService";
@@ -41,6 +42,10 @@ import {
 import TraineeSearchField from "./shared/components/TraineeSearchField";
 import TraineeDetailsDialog from "./shared/components/TraineeDetailsDialog";
 import ProgrammeInfoCard from "./shared/components/ProgrammeInfoCard";
+import ActionConfirmDialog from "./shared/components/ActionConfirmDialog";
+
+// rejecting a pending trainee: remarks (sent to the trainee by SMS and email) up to 120 words
+const REJECT_REMARK_MAX_WORDS = 120;
 
 const NonAccreditedCourseTraineeSelection = () => {
   const { applicationNo } = useParams();
@@ -71,6 +76,9 @@ const NonAccreditedCourseTraineeSelection = () => {
   const [rowsPerPageSelected, setRowsPerPageSelected] = useState(5);
 
   const [selectedPendingRows, setSelectedPendingRows] = useState([]);
+  const [rejectTarget, setRejectTarget] = useState(null); // pending trainee to reject
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedSelectedRows, setSelectedSelectedRows] = useState([]);
 
   // Dialog states for trainee details
@@ -434,6 +442,39 @@ const NonAccreditedCourseTraineeSelection = () => {
     setSelectedPendingRows([]);
     setSelectedSelectedRows([]);
     toast.info("Data refreshed");
+  };
+
+  const openReject = (trainee) => {
+    setRejectRemarks("");
+    setRejectTarget(trainee);
+  };
+
+  // Reject one pending trainee (status 58) with remarks; the backend sends the SMS and email
+  const handleRejectConfirm = async () => {
+    const trainee = rejectTarget;
+    setRejecting(true);
+    const res = await CourseEnrollmentService.rejectTrainee(
+      {
+        traineeId: trainee.id,
+        applicationNo,
+        courseName: courseDetails?.course_name,
+        remarks: rejectRemarks.trim(),
+      },
+      access_token,
+    );
+    setRejecting(false);
+    if (res?.status !== 200) {
+      toast.error(
+        res?.response?.data?.message || "Failed to reject the trainee",
+      );
+      return;
+    }
+    toast.success(
+      `${trainee.applicant_name} has been rejected and informed by SMS and email`,
+    );
+    setSelectedPendingRows((rows) => rows.filter((id) => id !== trainee.id));
+    setRejectTarget(null);
+    fetchCourseAppliedTrainees();
   };
 
   // Filter pending trainees based on search
@@ -826,6 +867,27 @@ const NonAccreditedCourseTraineeSelection = () => {
                                 View
                               </Button>
                             </Tooltip>
+                            <Tooltip title="Reject trainee" arrow>
+                              <span>
+                                <Button
+                                  variant="outlined"
+                                  size="small"
+                                  color="error"
+                                  onClick={() => openReject(trainee)}
+                                  disabled={movingTrainees}
+                                  startIcon={<DeleteIcon sx={{ fontSize: 16 }} />}
+                                  sx={{
+                                    ml: 1,
+                                    py: 0.25,
+                                    px: 1,
+                                    fontSize: "0.7rem",
+                                    minWidth: "auto",
+                                  }}
+                                >
+                                  Reject
+                                </Button>
+                              </span>
+                            </Tooltip>
                           </TableCell>
                         </TableRow>
                       ))
@@ -893,6 +955,32 @@ const NonAccreditedCourseTraineeSelection = () => {
         getQualificationName={(id) =>
           getQualificationName(id, qualificationMap)
         }
+      />
+
+      {/* Reject pending trainee */}
+      <ActionConfirmDialog
+        open={Boolean(rejectTarget)}
+        title="Reject Trainee"
+        bodyText={
+          <>
+            Are you sure you want to reject{" "}
+            <strong>{rejectTarget?.applicant_name}</strong> (
+            {rejectTarget?.cid_no || rejectTarget?.reference_no})? The trainee
+            will be removed from the pending list and informed by SMS and email
+            with these remarks.
+          </>
+        }
+        showRemarks
+        remarkLabel="Reason for rejection"
+        remarks={rejectRemarks}
+        onRemarksChange={setRejectRemarks}
+        maxWords={REJECT_REMARK_MAX_WORDS}
+        confirmColor="error"
+        cancelColor="primary"
+        confirmText="Reject"
+        loading={rejecting}
+        onClose={() => !rejecting && setRejectTarget(null)}
+        onConfirm={handleRejectConfirm}
       />
     </Paper>
   );

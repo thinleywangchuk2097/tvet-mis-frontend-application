@@ -36,6 +36,16 @@ class CourseEnrollmentService {
       .catch((error) => error);
   }
 
+  // Reject a pending applicant (status 58) with remarks; the applicant gets an SMS and email
+  rejectTrainee(data, token) {
+    return apiClient
+      .post(`/api/v1/course-announcement/reject-trainee`, data, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((response) => response)
+      .catch((error) => error);
+  }
+
   submitTrainee(data) {
     return apiClient
       .post(`/api/v1/public/course-enrollment-trainee/submit`, data, {})

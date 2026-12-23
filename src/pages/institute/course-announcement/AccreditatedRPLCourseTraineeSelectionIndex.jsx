@@ -30,6 +30,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import BlockIcon from "@mui/icons-material/Block";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { toast } from "react-toastify";
 import CourseEnrollmentService from "../../../api/services/internal/course/CourseEnrollmentService";
 import CommonService from "../../../api/services/internal/common/CommonService";
@@ -49,6 +50,10 @@ import TraineeDetailsDialog from "./shared/components/TraineeDetailsDialog";
 import PaymentBanner from "./shared/components/PaymentBanner";
 import ProgrammeInfoCard from "./shared/components/ProgrammeInfoCard";
 import MoveButton from "./shared/components/MoveButton";
+import ActionConfirmDialog from "./shared/components/ActionConfirmDialog";
+
+// rejecting a pending trainee: remarks (sent to the trainee by SMS and email) up to 120 words
+const REJECT_REMARK_MAX_WORDS = 120;
 
 // Internal / Theory / Practical assessment fields: fill the column, values centred
 const ASSESS_TEXT_SX = {
@@ -78,6 +83,9 @@ const AccreditatedRPLCourseTraineeSelectionIndex = () => {
 
   const access_token = useSelector((state) => state.auth.accessToken);
   const [pendingStatusId, setPendingStatusId] = useState(null);
+  const [rejectTarget, setRejectTarget] = useState(null); // pending trainee to reject
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectRemarks, setRejectRemarks] = useState("");
   const [selectedStatusId, setSelectedStatusId] = useState(null);
   const [academicCompetency, setAcademicCompetency] = useState([]);
   const [paymentStatusDetails, setPaymentStatusDetails] = useState([]);
@@ -883,6 +891,39 @@ const AccreditatedRPLCourseTraineeSelectionIndex = () => {
     toast.info("Data refreshed");
   };
 
+  const openReject = (trainee) => {
+    setRejectRemarks("");
+    setRejectTarget(trainee);
+  };
+
+  // Reject one pending trainee (status 58) with remarks; the backend sends the SMS and email
+  const handleRejectConfirm = async () => {
+    const trainee = rejectTarget;
+    setRejecting(true);
+    const res = await CourseEnrollmentService.rejectTrainee(
+      {
+        traineeId: trainee.id,
+        applicationNo,
+        courseName: courseDetails?.course_name,
+        remarks: rejectRemarks.trim(),
+      },
+      access_token,
+    );
+    setRejecting(false);
+    if (res?.status !== 200) {
+      toast.error(
+        res?.response?.data?.message || "Failed to reject the trainee",
+      );
+      return;
+    }
+    toast.success(
+      `${trainee.applicant_name} has been rejected and informed by SMS and email`,
+    );
+    setSelectedPendingRows((rows) => rows.filter((id) => id !== trainee.id));
+    setRejectTarget(null);
+    fetchCourseAppliedTrainees();
+  };
+
   const filteredPending = pendingTrainees.filter(
     (trainee) =>
       trainee.applicant_name
@@ -1641,6 +1682,27 @@ const AccreditatedRPLCourseTraineeSelectionIndex = () => {
                                 View
                               </Button>
                             </Tooltip>
+                            <Tooltip title="Reject trainee" arrow>
+                              <span>
+                                <Button
+                                  variant="outlined"
+                                  size="small"
+                                  color="error"
+                                  onClick={() => openReject(trainee)}
+                                  disabled={hasCADates || movingTrainees}
+                                  startIcon={<DeleteIcon sx={{ fontSize: 16 }} />}
+                                  sx={{
+                                    ml: 1,
+                                    py: 0.25,
+                                    px: 1,
+                                    fontSize: "0.7rem",
+                                    minWidth: "auto",
+                                  }}
+                                >
+                                  Reject
+                                </Button>
+                              </span>
+                            </Tooltip>
                           </TableCell>
                         </TableRow>
                       ))
@@ -1712,6 +1774,32 @@ const AccreditatedRPLCourseTraineeSelectionIndex = () => {
         getQualificationName={(id) =>
           getQualificationName(id, qualificationMap)
         }
+      />
+
+      {/* Reject pending trainee */}
+      <ActionConfirmDialog
+        open={Boolean(rejectTarget)}
+        title="Reject Trainee"
+        bodyText={
+          <>
+            Are you sure you want to reject{" "}
+            <strong>{rejectTarget?.applicant_name}</strong> (
+            {rejectTarget?.cid_no || rejectTarget?.reference_no})? The trainee
+            will be removed from the pending list and informed by SMS and email
+            with these remarks.
+          </>
+        }
+        showRemarks
+        remarkLabel="Reason for rejection"
+        remarks={rejectRemarks}
+        onRemarksChange={setRejectRemarks}
+        maxWords={REJECT_REMARK_MAX_WORDS}
+        confirmColor="error"
+        cancelColor="primary"
+        confirmText="Reject"
+        loading={rejecting}
+        onClose={() => !rejecting && setRejectTarget(null)}
+        onConfirm={handleRejectConfirm}
       />
     </Paper>
   );

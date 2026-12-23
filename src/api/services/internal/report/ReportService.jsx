@@ -69,14 +69,11 @@ class ReportService {
 
   getInstitutesRegistrationDetails(token) {
     return apiClient
-      .get(
-        `/api/v1/report/get-institutes-registration-details`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      .get(`/api/v1/report/get-institutes-registration-details`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
-      )
+      })
       .then((response) => response)
       .catch((error) => error);
   }
@@ -150,7 +147,11 @@ class ReportService {
       .catch((error) => error);
   }
 
-  getAccreditedProgrammeDetailsForCertificate(registration_no, application_no, token) {
+  getAccreditedProgrammeDetailsForCertificate(
+    registration_no,
+    application_no,
+    token,
+  ) {
     return apiClient
       .get(
         `/api/v1/report/get-accredited-programme-details/${registration_no}/${application_no}`,
